@@ -1,0 +1,29 @@
+{
+  "name": "telegram-kino-bot",
+  "version": "2.0.0",
+  "description": "Telegram Kino Bot - Obuna Tuzatilgan",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js",
+    "prod": "node --max-old-space-size=2048 index.js"
+  },
+  "dependencies": {
+    "node-telegram-bot-api": "^0.64.0"
+  },
+  "devDependencies": {
+    "dotenv": "^16.0.0"
+  },
+  "engines": {
+    "node": ">=14.0.0",
+    "npm": ">=6.0.0"
+  },
+  "author": "",
+  "license": "MIT",
+  "keywords": [
+    "telegram",
+    "bot",
+    "kino",
+    "subscription"
+  ]
+}
