@@ -418,6 +418,57 @@ bot.on('video', async (msg) => {
   }
 });
 
+// ========== YOPIQ KANAL: JOIN REQUEST HANDLER ==========
+// Foydalanuvchi yopiq kanalga "Qo'shilish so'rovi" yuborganda bot avtomatik tasdiqlaydi
+bot.on('chat_join_request', async (joinRequest) => {
+  const chatId = joinRequest.chat.id;
+  const userId = joinRequest.from.id;
+  const name = joinRequest.from.first_name || 'Foydalanuvchi';
+
+  try {
+    // Majburiy obuna kanallariga a'zo bo'lganini tekshirish
+    const isSubscribed = await checkSubscription(userId, true);
+
+    if (isSubscribed) {
+      // A'zo bo'lgan — so'rovni tasdiqlash
+      await bot.approveChatJoinRequest(chatId, userId);
+      
+      // Foydalanuvchiga xabar yuborish
+      try {
+        await bot.sendMessage(userId,
+          `✅ <b>Tabriklaymiz, ${name}!</b>\n\n` +
+          `Yopiq kanalga qo'shildingiz! 🎉\n\n` +
+          `🎬 Kino kodini yuboring va kinoni oling!`,
+          { parse_mode: 'HTML' }
+        );
+      } catch (e) {
+        // Foydalanuvchi botni bloklaganda xato chiqishi mumkin
+      }
+
+      console.log(`✅ Join request tasdiqlandi: ${userId} (${name})`);
+    } else {
+      // A'zo bo'lmagan — so'rovni rad etish
+      await bot.declineChatJoinRequest(chatId, userId);
+
+      // Foydalanuvchiga obuna bo'lishni taklif qilish
+      try {
+        const unsubscribed = await getUnsubscribedChannels(userId, true);
+        await bot.sendMessage(userId,
+          `❌ <b>${name}</b>, yopiq kanalga kirish uchun avval majburiy kanallarga obuna bo'lishingiz kerak!\n\n`,
+          { parse_mode: 'HTML' }
+        );
+        await sendSubscribeMessage(userId, unsubscribed);
+      } catch (e) {
+        // Ignore
+      }
+
+      console.log(`❌ Join request rad etildi: ${userId} (${name}) — obuna bo'lmagan`);
+    }
+  } catch (error) {
+    console.error('Join request xatosi:', error.message);
+  }
+});
+
 console.log('✅ 🤖 Bot ishga tushdi...');
 console.log('📢 Majburiy obuna kanallari:', CHANNELS.join(', '));
 console.log('⏰ Subscription cache vaqti: 5 minut');
